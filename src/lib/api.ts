@@ -8,7 +8,7 @@ import { StoreError } from "./store";
 
 /**
  * Run a handler with a verified session and turn known errors into JSON.
- * Middleware checks the session too; handlers do not rely on that alone.
+ * proxy.ts checks the session too; handlers do not rely on that alone.
  */
 export async function withSession(access: "read" | "write", handler: (session: Session) => unknown) {
   const session = await getSession();

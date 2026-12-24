@@ -62,6 +62,8 @@ export function RealtimeProvider({
     let attempts = 0;
     let stopped = false;
 
+    // A full page load on purpose: it drops all state from the ended session.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     const toLogin = () => window.location.assign("/login");
 
     const connect = () => {

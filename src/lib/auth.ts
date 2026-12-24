@@ -1,9 +1,6 @@
-// Subpath imports keep the unused JWE code out of the Edge bundle.
-import { SignJWT } from "jose/jwt/sign";
-import { jwtVerify } from "jose/jwt/verify";
+import { SignJWT, jwtVerify } from "jose";
 
-// Used by middleware (Edge runtime), route handlers and server.ts, so it relies
-// only on jose / Web Crypto and does not import next/headers.
+// Used by proxy.ts, route handlers and server.ts, so it does not import next/headers.
 
 export const SESSION_COOKIE = "session";
 export const SESSION_SECONDS = 8 * 60 * 60;

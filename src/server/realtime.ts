@@ -26,7 +26,7 @@ export function attachRealtime(server: Server) {
   const send = (socket: WebSocket, message: ServerMessage) => socket.send(JSON.stringify(message));
 
   server.on("upgrade", async (req, socket, head) => {
-    // Every other path, such as /_next/webpack-hmr, belongs to Next.
+    // Every other path, such as the HMR socket, belongs to Next.
     if (req.url?.split("?")[0] !== "/ws") return;
 
     const reject = (status: string) => socket.end(`HTTP/1.1 ${status}\r\nConnection: close\r\n\r\n`);

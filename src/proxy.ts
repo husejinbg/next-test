@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/auth";
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const requestId = crypto.randomUUID();
   const session = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
@@ -9,7 +9,7 @@ export async function middleware(request: NextRequest) {
   const finish = (response: NextResponse, outcome: string) => {
     response.headers.set("x-request-id", requestId);
     console.log(
-      `[middleware] ${new Date().toISOString()} ${request.method} ${pathname} ` +
+      `[proxy] ${new Date().toISOString()} ${request.method} ${pathname} ` +
         `user=${session?.username ?? "-"} ${outcome} id=${requestId.slice(0, 8)}`,
     );
     return response;
@@ -37,7 +37,7 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // `ws` must stay excluded: Next also sees upgrade requests, and a middleware
+  // `ws` must stay excluded: Next also sees upgrade requests, and a proxy
   // redirect would close the socket. server.ts authenticates /ws itself.
   matcher: ["/((?!_next/static|_next/image|favicon.ico|ws$).*)"],
 };
