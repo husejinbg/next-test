@@ -1,6 +1,7 @@
 # Stockroom
 
-A small real-time inventory app on **Next.js 15**, built to rehearse the upgrade to Next.js 16.
+A small real-time inventory app on **Next.js 16**. It began on Next.js 15 to rehearse the upgrade.
+The steps and findings are in [MIGRATION.md](MIGRATION.md).
 
 ## Run it
 
@@ -24,7 +25,7 @@ Start the app with these scripts, not `next dev` or `next start`: those skip `se
 | --- | --- |
 | Custom HTTP server | `server.ts` |
 | WebSocket endpoint `/ws` | `src/server/realtime.ts` |
-| Middleware: authentication and request logging | `src/middleware.ts` |
+| Proxy (formerly middleware): authentication and request logging | `src/proxy.ts` |
 | Data and stock rules | `src/lib/store.ts` |
 | REST API | `src/app/api/` |
 | Live state in the browser | `src/components/realtime-provider.tsx` |
@@ -37,6 +38,6 @@ Three details depend on Next.js behaviour, so check them after an upgrade:
 
 - **Shared state.** `server.ts` and the route handlers load separate copies of `store.ts` and share data
   through `globalThis`. This needs both to run in the same process.
-- **Two upgrade listeners.** Next handles its own HMR socket and `realtime.ts` handles `/ws`. The middleware
-  matcher leaves out `/ws`, because a middleware redirect would close the socket.
-- **WebSocket authentication.** Middleware does not protect `/ws`. `realtime.ts` checks the origin and session.
+- **Two upgrade listeners.** Next handles its own HMR socket and `realtime.ts` handles `/ws`. The proxy
+  matcher leaves out `/ws`, because a proxy redirect would close the socket.
+- **WebSocket authentication.** `proxy.ts` does not protect `/ws`. `realtime.ts` checks the origin and session.
