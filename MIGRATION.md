@@ -320,11 +320,16 @@ export default async function Page({ params }: PageProps<"/orders/[id]">) {
 }
 ```
 
-> **A missed `await` may not crash.** **Tested here:** reading `params.id` synchronously gave `undefined`, so the
-> lookup failed and the page returned a normal **404**. The only clue was a
-> message in the development log. Type checking catches this, including the old synchronous type, once
-> `npx next typegen` or a build has generated the route types. It cannot help where `params` is typed as `any`, or in
-> plain JavaScript.
+> **A missed `await` can pass every check and still break the page.** **Tested here** with the old type,
+> `params: { id: string }`, and no `await`:
+>
+> - `tsc` passed, even after `npx next typegen`, and so did the default Turbopack build. Only
+>   `next build --webpack` reported the type error.
+> - At run time `params.id` was `undefined`, so the lookup failed and the page returned a normal **404**.
+>   The only clue was a message in the development log.
+>
+> Typing the props with `PageProps<"/orders/[id]">` makes `tsc` catch the missing `await`. Search for old types with the
+> command in [section 2](#2-will-this-affect-my-project), and open every dynamic route.
 
 **Generated images and sitemaps.** `params` and `id` are now promises in `opengraph-image`, `twitter-image`, `icon`
 and `apple-icon`. `generateImageMetadata` still receives plain `params`. In `sitemap`, `id` is a promise that
@@ -672,6 +677,7 @@ exercise those changes beyond the small experiments marked **Tested here**.
 **Code**
 
 - [ ] All `params`, `searchParams`, `cookies()`, `headers()` and `draftMode()` calls are awaited
+- [ ] No props use the old synchronous `params` or `searchParams` types; a green build does not prove this
 - [ ] No `UnsafeUnwrapped` casts or codemod comments are left
 - [ ] `middleware.ts` is now `proxy.ts`, or kept on purpose for the Edge runtime
 - [ ] `revalidateTag` calls have a second argument chosen for the behaviour you want
